@@ -41,8 +41,6 @@ const HomeScreen: React.FC = () => {
   const [localNextAllowedAt, setLocalNextAllowedAt] = useState<number | null>(null);
   const spinAnimationRef = useRef<Animated.CompositeAnimation | null>(null);
 
-
-
   useEffect(() => {
     // Continuous glow animation
     const glow = () => {
@@ -121,8 +119,6 @@ const HomeScreen: React.FC = () => {
     }
   }, [nextAllowedAt, localNextAllowedAt]);
 
-
-
   const handleSpin = async () => {
     if (isSpinning || isAnimating) return;
 
@@ -143,7 +139,7 @@ const HomeScreen: React.FC = () => {
 
     // First, determine which segment should win (using weighted random)
     if (!wheelConfig?.segment) {
-      console.error('❌ No wheel config available for spinning');
+      console.error('No wheel config available for spinning');
       setIsAnimating(false);
       return;
     }
@@ -243,8 +239,6 @@ const HomeScreen: React.FC = () => {
           await new Promise(resolve => {
             fineTuneAnimation.start(resolve);
           });
-          
-
         }
         
         // Add a small delay for dramatic effect after all animations complete
@@ -263,12 +257,10 @@ const HomeScreen: React.FC = () => {
         // Update the store with the correct result
         await setSpinResult(spinResult);
         
-
-        
         // Reset animation state
         setIsAnimating(false);
       } else {
-        console.error('❌ Spin animation was interrupted or failed');
+        console.error('Spin animation was interrupted or failed');
         setIsAnimating(false);
       }
     });
@@ -288,10 +280,9 @@ const HomeScreen: React.FC = () => {
       
       // Update the store's nextAllowedAt
       updateNextAllowedAt(newNextAllowedAt);
-      
 
     } else {
-      console.error('❌ No cooldown configuration available');
+      console.error('No cooldown configuration available');
     }
     // Hide the popup
     hideRewardPopup();
@@ -306,8 +297,6 @@ const HomeScreen: React.FC = () => {
     inputRange: [0, 1],
     outputRange: [0.3, 0.8],
   });
-
-
 
   if (loading && !wheelConfig) {
     return (

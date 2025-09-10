@@ -79,7 +79,7 @@ const SplashScreen: React.FC<SplashScreenProps> = ({ onFinish }) => {
       }, 1000);
     } else if (error) {
       // Error loading config, finish after showing error briefly
-      console.error('❌ SplashScreen: Error loading wheel config:', error);
+      console.error('SplashScreen: Error loading wheel config:', error);
       timer = setTimeout(() => {
         onFinish();
       }, 2000);

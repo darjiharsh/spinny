@@ -1,7 +1,6 @@
 import { create } from 'zustand';
-import { httpsCallable } from 'firebase/functions';
-import { doc, getDoc, addDoc, collection, getDocs, onSnapshot, query, orderBy } from 'firebase/firestore';
-import { functions, db } from '../config/firebase';
+import { doc, getDoc, addDoc, collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { db } from '../config/firebase';
 
 // Types
 export interface WheelSegment {
@@ -44,25 +43,17 @@ interface SpinStore {
   showRewardPopup: boolean;
   loading: boolean;
   error: string | null;
-  historyUnsubscribe: (() => void) | null;
-
+  
   // Actions
+  historyUnsubscribe: (() => void) | null;
   loadWheelConfig: () => Promise<void>;
-
   setSpinResult: (result: SpinResult) => Promise<void>;
   updateNextAllowedAt: (nextAllowedAt: number) => void;
-  loadSpinHistory: () => Promise<void>;
   startHistoryListener: () => (() => void) | null;
   stopHistoryListener: () => void;
   hideRewardPopup: () => void;
   clearError: () => void;
-  reset: () => void;
 }
-
-// Generate unique client request ID
-const generateClientRequestId = (): string => {
-  return `spin_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-};
 
 // Create the store
 export const useSpinStore = create<SpinStore>((set, get) => ({
@@ -96,23 +87,20 @@ export const useSpinStore = create<SpinStore>((set, get) => ({
         throw new Error('Wheel configuration document not found in Firestore');
       }
     } catch (error: any) {
-      console.error('❌ Error loading wheel config:', error);
+      console.error('Error loading wheel config:', error);
       set({ 
         error: `Failed to load wheel configuration: ${error.message}`,
         loading: false 
       });
     }
   },
-
-
-
   // Set spin result (for animation coordination)
   setSpinResult: async (result: SpinResult) => {
     try {
       // Save to Firestore database
       const spinRecord: SpinRecord = {
         id: result.clientRequestId,
-        userId: 'user_123', // You can replace this with actual user ID
+        userId: 'user_123',
         segmentId: result.segmentId,
         segment: result.segment,
         timestamp: Date.now(),
@@ -130,7 +118,7 @@ export const useSpinStore = create<SpinStore>((set, get) => ({
         isSpinning: false
       });
     } catch (error: any) {
-      console.error('❌ Error saving spin to database:', error);
+      console.error('Error saving spin to database:', error);
       
       // Still update local state even if database save fails
       set({
@@ -146,41 +134,6 @@ export const useSpinStore = create<SpinStore>((set, get) => ({
   // Update nextAllowedAt without saving to database
   updateNextAllowedAt: (nextAllowedAt: number) => {
     set({ nextAllowedAt });
-  },
-
-  // Load spin history (initial load)
-  loadSpinHistory: async () => {
-    try {
-      set({ loading: true, error: null });
-      
-      // Load from Firestore
-      const spinsRef = collection(db, 'spins');
-      const querySnapshot = await getDocs(spinsRef);
-      
-      const history: SpinRecord[] = [];
-      querySnapshot.forEach((doc) => {
-        const data = doc.data();
-        
-        // Validate the data structure
-        if (data && data.segment && data.timestamp) {
-          history.push({ id: doc.id, ...data } as SpinRecord);
-        }
-      });
-      
-      // Sort by timestamp (newest first)
-      history.sort((a, b) => b.timestamp - a.timestamp);
-      
-      set({ 
-        spinHistory: history,
-        loading: false 
-      });
-    } catch (error: any) {
-      console.error('❌ Error loading spin history:', error);
-      set({ 
-        error: `Failed to load spin history: ${error.message}`,
-        loading: false 
-      });
-    }
   },
 
   // Start real-time listener for spin history
@@ -206,7 +159,7 @@ export const useSpinStore = create<SpinStore>((set, get) => ({
           error: null
         });
       }, (error) => {
-        console.error('❌ Real-time listener error:', error);
+        console.error('Real-time listener error:', error);
         set({ 
           error: `Real-time update failed: ${error.message}`,
           loading: false 
@@ -218,7 +171,7 @@ export const useSpinStore = create<SpinStore>((set, get) => ({
       
       return unsubscribe;
     } catch (error: any) {
-      console.error('❌ Error starting history listener:', error);
+      console.error('Error starting history listener:', error);
       set({ 
         error: `Failed to start real-time updates: ${error.message}`,
         loading: false 
@@ -244,26 +197,5 @@ export const useSpinStore = create<SpinStore>((set, get) => ({
   // Clear error
   clearError: () => {
     set({ error: null });
-  },
-
-  // Reset store
-  reset: () => {
-    // Stop any active listeners
-    const { historyUnsubscribe } = get();
-    if (historyUnsubscribe) {
-      historyUnsubscribe();
-    }
-    
-    set({
-      wheelConfig: null,
-      isSpinning: false,
-      lastSpinResult: null,
-      spinHistory: [],
-      nextAllowedAt: null,
-      showRewardPopup: false,
-      loading: false,
-      error: null,
-      historyUnsubscribe: null,
-    });
   },
 }));

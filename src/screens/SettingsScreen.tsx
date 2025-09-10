@@ -11,23 +11,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { styles } from '../styles/SettingsScreen.styles';
 
 const SettingsScreen: React.FC = () => {
-
-
-
+  
   const handleAbout = () => {
     Alert.alert(
       'About Spinny',
       'Spinny v1.0.0\n\nA production-quality React Native app with Firebase backend.\n\nBuilt with:\n• React Native + TypeScript\n• Firebase Firestore\n• Zustand State Management\n• Beautiful Animations',
       [{ text: 'OK' }]
     );
-  };
-
-  const handlePrivacy = () => {
-    Alert.alert('Privacy Policy', 'Privacy policy will be available soon!');
-  };
-
-  const handleTerms = () => {
-    Alert.alert('Terms of Service', 'Terms of service will be available soon!');
   };
 
   const handleSupport = () => {
